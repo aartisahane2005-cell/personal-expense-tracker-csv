@@ -1,0 +1,9 @@
+id,date,category,amount,description
+1,2026-11-01,Food & Dining,42.50,Weekly grocery restock
+2,2026-11-02,Transportation,25.00,Metro subway card refill
+3,2026-11-04,Utilities & Bills,85.20,Monthly high-speed internet
+4,2026-11-07,Entertainment,18.00,Movie theatre ticket
+5,2026-11-10,Food & Dining,15.75,Lunch with college colleagues
+6,2026-11-12,Healthcare,30.00,Pharmacy prescription medicines
+7,2026-11-14,Education,49.99,Python algorithms course
+8,2026-11-15,Shopping,64.00,Running shoes

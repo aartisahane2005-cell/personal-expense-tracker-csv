@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Expense Tracker | Internship Project 03</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --radius: 12px;
+      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 900px;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    header h1 {
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 4px;
+    }
+    header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+    .badge-top {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 12px;
+      background: #e0e7ff;
+      color: #3730a3;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 9999px;
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    @media (max-width: 640px) {
+      .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .metric-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+    .metric-val {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: #1e293b;
+    }
+    .metric-lbl {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .main-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px 24px;
+      margin-bottom: 20px;
+    }
+    h2 {
+      font-size: 1.15rem;
+      color: #1e293b;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1.5fr 1fr 2fr auto;
+      gap: 10px;
+      align-items: flex-end;
+    }
+    @media (max-width: 768px) {
+      .form-grid { grid-template-columns: 1fr 1fr; }
+    }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+    input, select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: #e2e8f0; }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .filter-group {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex: 1;
+      min-width: 260px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 600;
+      color: #475569;
+    }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: #eff6ff;
+      color: #1e40af;
+    }
+    .btn-del {
+      background: transparent;
+      color: #ef4444;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 4px 6px;
+      border-radius: 4px;
+    }
+    .btn-del:hover { background: #fee2e2; }
+    .progress-bar {
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 4px;
+    }
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Personal Expense Tracker</h1>
+      <p>Python Internship Project 03 • CSV Structured Storage & Analytics</p>
+      <span class="badge-top">Live Web Demo (Mirrors expenses.csv Backend)</span>
+    </header>
+
+    <!-- Top Summary Metrics Cards -->
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-val" id="total-spent">$0.00</div>
+        <div class="metric-lbl">Total Spent</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-val" id="total-count">0</div>
+        <div class="metric-lbl">Transactions</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-val" id="avg-expense">$0.00</div>
+        <div class="metric-lbl">Average Expense</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-val" id="top-cat">--</div>
+        <div class="metric-lbl">Top Category</div>
+      </div>
+    </div>
+
+    <!-- Add Expense Form Card -->
+    <div class="main-card">
+      <h2>Record New Expense</h2>
+      <div class="form-grid">
+        <div>
+          <label for="inp-date">Date</label>
+          <input type="date" id="inp-date" />
+        </div>
+        <div>
+          <label for="inp-cat">Category</label>
+          <select id="inp-cat">
+            <option>Food & Dining</option>
+            <option>Transportation</option>
+            <option>Utilities & Bills</option>
+            <option>Entertainment</option>
+            <option>Healthcare</option>
+            <option>Education</option>
+            <option>Shopping</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div>
+          <label for="inp-amount">Amount ($)</label>
+          <input type="number" step="0.01" min="0.01" id="inp-amount" placeholder="0.00" />
+        </div>
+        <div>
+          <label for="inp-desc">Description</label>
+          <input type="text" id="inp-desc" placeholder="e.g. Grocery restock" />
+        </div>
+        <div>
+          <button class="btn" onclick="addExpense()">+ Add</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Category Spending Breakdown Card -->
+    <div class="main-card">
+      <h2>Category Spending Breakdown</h2>
+      <div id="category-bars" style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;"></div>
+    </div>
+
+    <!-- Expenses Table Card -->
+    <div class="main-card">
+      <h2>
+        <span>Expense Records</span>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn-secondary" style="padding: 5px 12px; font-size: 0.8rem; border-radius: 6px;" onclick="exportCSV()">📥 Export CSV</button>
+          <button class="btn-secondary" style="padding: 5px 12px; font-size: 0.8rem; border-radius: 6px;" onclick="resetToSample()">🔄 Reset Sample</button>
+        </div>
+      </h2>
+
+      <!-- Toolbar / Filters -->
+      <div class="toolbar">
+        <div class="filter-group">
+          <select id="filter-cat" onchange="renderTable()" style="max-width: 180px;">
+            <option value="ALL">All Categories</option>
+            <option>Food & Dining</option>
+            <option>Transportation</option>
+            <option>Utilities & Bills</option>
+            <option>Entertainment</option>
+            <option>Healthcare</option>
+            <option>Education</option>
+            <option>Shopping</option>
+            <option>Other</option>
+          </select>
+          <input type="text" id="search-box" placeholder="Search description..." oninput="renderTable()" />
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 50px;">ID</th>
+              <th style="width: 110px;">Date</th>
+              <th style="width: 160px;">Category</th>
+              <th style="width: 110px;">Amount</th>
+              <th>Description</th>
+              <th style="width: 50px; text-align: center;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <footer>
+      Python Internship Project 03 • Personal Expense Tracker with CSV
+    </footer>
+  </div>
+
+  <script>
+    const INITIAL_DATA = [
+      { id: 1, date: "2026-11-01", category: "Food & Dining", amount: 42.50, description: "Weekly grocery restock" },
+      { id: 2, date: "2026-11-02", category: "Transportation", amount: 25.00, description: "Metro subway card refill" },
+      { id: 3, date: "2026-11-04", category: "Utilities & Bills", amount: 85.20, description: "Monthly high-speed internet" },
+      { id: 4, date: "2026-11-07", category: "Entertainment", amount: 18.00, description: "Movie theatre ticket" },
+      { id: 5, date: "2026-11-10", category: "Food & Dining", amount: 15.75, description: "Lunch with college colleagues" },
+      { id: 6, date: "2026-11-12", category: "Healthcare", amount: 30.00, description: "Pharmacy prescription medicines" },
+      { id: 7, date: "2026-11-14", category: "Education", amount: 49.99, description: "Python algorithms course" },
+      { id: 8, date: "2026-11-15", category: "Shopping", amount: 64.00, description: "Running shoes" }
+    ];
+
+    let expenses = [];
+
+    function loadData() {
+      const stored = localStorage.getItem("expense_records_p03");
+      if (stored) {
+        try {
+          expenses = JSON.parse(stored);
+        } catch(e) {
+          expenses = [...INITIAL_DATA];
+        }
+      } else {
+        expenses = [...INITIAL_DATA];
+        saveData();
+      }
+    }
+
+    function saveData() {
+      localStorage.setItem("expense_records_p03", JSON.stringify(expenses));
+    }
+
+    function resetToSample() {
+      if (confirm("Reset records back to initial sample expenses?")) {
+        expenses = JSON.parse(JSON.stringify(INITIAL_DATA));
+        saveData();
+        renderAll();
+      }
+    }
+
+    function addExpense() {
+      const dateInp = document.getElementById("inp-date").value;
+      const catInp = document.getElementById("inp-cat").value;
+      const amtInp = parseFloat(document.getElementById("inp-amount").value);
+      const descInp = document.getElementById("inp-desc").value.trim() || "No description";
+
+      if (!dateInp) {
+        alert("Please choose a date.");
+        return;
+      }
+      if (isNaN(amtInp) || amtInp <= 0) {
+        alert("Please enter a valid amount greater than 0.");
+        return;
+      }
+
+      const nextId = expenses.length > 0 ? Math.max(...expenses.map(e => e.id)) + 1 : 1;
+      const newRec = {
+        id: nextId,
+        date: dateInp,
+        category: catInp,
+        amount: Math.round(amtInp * 100) / 100,
+        description: descInp
+      };
+
+      expenses.unshift(newRec);
+      saveData();
+      renderAll();
+
+      document.getElementById("inp-amount").value = "";
+      document.getElementById("inp-desc").value = "";
+    }
+
+    function deleteExpense(id) {
+      if (confirm(`Delete expense record #${id}?`)) {
+        expenses = expenses.filter(e => e.id !== id);
+        saveData();
+        renderAll();
+      }
+    }
+
+    function renderMetrics() {
+      const total = expenses.reduce((sum, e) => sum + e.amount, 0);
+      const count = expenses.length;
+      const avg = count > 0 ? total / count : 0;
+
+      document.getElementById("total-spent").textContent = "$" + total.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById("total-count").textContent = count;
+      document.getElementById("avg-expense").textContent = "$" + avg.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      // Calculate category breakdown
+      const catTotals = {};
+      expenses.forEach(e => {
+        catTotals[e.category] = (catTotals[e.category] || 0) + e.amount;
+      });
+
+      let topCat = "--";
+      let topVal = -1;
+      for (const [c, val] of Object.entries(catTotals)) {
+        if (val > topVal) {
+          topVal = val;
+          topCat = c;
+        }
+      }
+      document.getElementById("top-cat").textContent = topCat;
+
+      // Render category progress bars
+      const barsContainer = document.getElementById("category-bars");
+      barsContainer.innerHTML = "";
+      const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+
+      if (sortedCats.length === 0) {
+        barsContainer.innerHTML = "<p style='color: var(--text-muted); grid-column: 1 / -1;'>No category spending to show.</p>";
+        return;
+      }
+
+      sortedCats.forEach(([cat, val]) => {
+        const pct = total > 0 ? (val / total * 100).toFixed(1) : 0;
+        const div = document.createElement("div");
+        div.innerHTML = `
+          <div style="display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 600; color: #334155;">
+            <span>${cat}</span>
+            <span>$${val.toFixed(2)} (${pct}%)</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: ${pct}%;"></div>
+          </div>
+        `;
+        barsContainer.appendChild(div);
+      });
+    }
+
+    function renderTable() {
+      const selectedCat = document.getElementById("filter-cat").value;
+      const searchQuery = document.getElementById("search-box").value.toLowerCase().trim();
+      const tbody = document.getElementById("table-body");
+      tbody.innerHTML = "";
+
+      let filtered = expenses.filter(e => {
+        const matchCat = (selectedCat === "ALL" || e.category === selectedCat);
+        const matchSearch = (!searchQuery || e.description.toLowerCase().includes(searchQuery) || e.category.toLowerCase().includes(searchQuery));
+        return matchCat && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 18px;">No expense records match the selected filters.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(item => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>#${item.id}</strong></td>
+          <td>${item.date}</td>
+          <td><span class="tag">${item.category}</span></td>
+          <td><strong>$${item.amount.toFixed(2)}</strong></td>
+          <td>${item.description}</td>
+          <td style="text-align: center;">
+            <button class="btn-del" title="Delete" onclick="deleteExpense(${item.id})">🗑️</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function exportCSV() {
+      let csvContent = "data:text/csv;charset=utf-8,id,date,category,amount,description\\n";
+      expenses.forEach(e => {
+        const cleanDesc = `"${e.description.replace(/"/g, '""')}"`;
+        csvContent += `${e.id},${e.date},${e.category},${e.amount.toFixed(2)},${cleanDesc}\\n`;
+      });
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", "expenses.csv");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function renderAll() {
+      renderMetrics();
+      renderTable();
+    }
+
+    // Default today's date in input
+    document.getElementById("inp-date").value = new Date().toISOString().split("T")[0];
+    loadData();
+    renderAll();
+  </script>
+</body>
+</html>
